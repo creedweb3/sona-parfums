@@ -74,6 +74,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
 .next{border-style:solid;border-color:var(--accent)}
 .why{font-size:.72rem;color:var(--muted);margin-left:4px}
 .find b{color:var(--accent)}
+.s-brand{--sea:var(--accent)}
 .tabpane{display:flex;flex-direction:column;gap:28px}
 .tabs button{font-size:.95rem;padding:8px 16px}
 .rrow{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
@@ -126,6 +127,7 @@ footer a{color:var(--accent)}
       <input id="rq" type="search" placeholder="Search a Sona name or original" aria-label="Search the men's range">
       <div class="chips" id="rchips"></div>
     </div>
+    <div class="chips" id="rgroup"><span class="wl" style="align-self:center;margin-right:4px">Group by</span></div>
     <div id="rlist" style="display:flex;flex-direction:column;gap:28px"></div>
   </div>
 
@@ -346,7 +348,10 @@ const RANGE_SEASON={};
  ["All year","After Dark|Afterlight|Amethyst|Aurora|Cada Grand|Davai|Emotionless|Eternal|Eternal Absolu|Euphoria|Lakara|Lumiere|Makhamala|Midnight Rose|Myself|Purple Hearts|Rose Royale|The Edition|White Noise"]]
  .forEach(([s,names])=>names.split("|").forEach(n=>RANGE_SEASON[n]=s));
 function rangeSeason(n){const it=items.find(i=>i.sona===n);return it?it.season:(RANGE_SEASON[n]||"Winter")}
-let rFilter="All";
+let rFilter="All",rGroup="season";
+const HOUSES=["Born to Stand Out","Clive Christian","Ex Nihilo","Giardini di Toscana","Le Labo","Lorenzo Pazzaglia","Louis Vuitton","Maison Crivelli","Matière Première","Memo Paris","Orto Parisi","Parfums de Marly","Penhaligon's","Room 1015","Stéphane Humbert Lucas","Tom Ford"];
+function brandOf(o){return HOUSES.find(h=>o.startsWith(h+" "))||o.split(" ")[0]}
+(()=>{const box=document.getElementById("rgroup");[["season","Season"],["brand","Original brand"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===rGroup);b.onclick=()=>{rGroup=k;[...box.querySelectorAll("button")].forEach(c=>c.setAttribute("aria-pressed",c===b));renderRange()};box.appendChild(b)})})();
 const rq=document.getElementById("rq"),rlist=document.getElementById("rlist"),rchips=document.getElementById("rchips");
 function rStatus(name){
   const w=wear[name]&&wear[name].verdict,s=ratings[name];
@@ -368,7 +373,10 @@ function renderRange(){
   document.getElementById("rangeSummary").textContent=`${all.length} men's scents on Sona's site · ${tried} tried · ${all.length-tried} still to try`;
   const rows=all.filter(x=>(rFilter==="All"||(rFilter==="Tried")===x.st.tried)&&(!t||norm(x.n+" "+x.o).includes(t)));
   const rowHtml=x=>`<div class="rrow"><span class="sona">${esc(x.n)}</span><span class="orig scent">${esc(x.o)}</span><span class="rst ${x.st.cls}">${esc(x.st.txt)}</span></div>`;
-  const html=SEASONS.map(s=>{const g=rows.filter(x=>rangeSeason(x.n)===s);return g.length?`<section class="group s-${s.replace(" ","-").toLowerCase()}"><h2>${s}<span>${g.length}</span></h2><div class="list">${g.map(rowHtml).join("")}</div></section>`:""}).join("");
+  const byBrand=rGroup==="brand",keyFn=byBrand?x=>brandOf(x.o):x=>rangeSeason(x.n);
+  let keys=SEASONS;
+  if(byBrand){const c={};rows.forEach(x=>{const b=keyFn(x);c[b]=(c[b]||0)+1});keys=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))}
+  const html=keys.map(s=>{const g=rows.filter(x=>keyFn(x)===s);return g.length?`<section class="group ${byBrand?"s-brand":"s-"+s.replace(" ","-").toLowerCase()}"><h2>${s}<span>${g.length}</span></h2><div class="list">${g.map(rowHtml).join("")}</div></section>`:""}).join("");
   rlist.innerHTML=html||`<div class="empty">No men's scents match “${esc(rq.value)}”.</div>`;
 }
 rq.addEventListener("input",renderRange);
