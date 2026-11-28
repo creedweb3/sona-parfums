@@ -74,6 +74,15 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
 .next{border-style:solid;border-color:var(--accent)}
 .why{font-size:.72rem;color:var(--muted);margin-left:4px}
 .find b{color:var(--accent)}
+.tabpane{display:flex;flex-direction:column;gap:28px}
+.tabs button{font-size:.95rem;padding:8px 16px}
+.rrow{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow .sona{font-size:1.15rem}
+.rst{font-size:.75rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.rst.tried{border-color:var(--own);color:var(--own)}
+.rst.bought{border-color:var(--accent);color:var(--accent)}
+@media (max-width:560px){.rrow{grid-template-columns:1fr auto}.rrow .orig{grid-column:1/-1;grid-row:2}}
 .item{border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
 .item .row{border-top:0}
@@ -109,6 +118,18 @@ footer a{color:var(--accent)}
     <h1>Your 27 samples and the scents they copy</h1>
   </header>
 
+  <div class="chips tabs" role="tablist"><button id="tabBtnSamples" aria-pressed="true">My samples</button><button id="tabBtnRange" aria-pressed="false">Men's range</button></div>
+
+  <div id="tabRange" class="tabpane" hidden>
+    <p class="wl" id="rangeSummary"></p>
+    <div class="tools">
+      <input id="rq" type="search" placeholder="Search a Sona name or original" aria-label="Search the men's range">
+      <div class="chips" id="rchips"></div>
+    </div>
+    <div class="list" id="rlist"></div>
+  </div>
+
+  <div id="tabSamples" class="tabpane">
   <div class="stats">
     <div class="stat"><b>27</b><span>samples</span></div>
     <div class="stat"><b>£60.00</b><span>for the 25 ordered, £2.40 each</span></div>
@@ -142,8 +163,9 @@ footer a{color:var(--accent)}
   <div>
     <div id="list"></div>
   </div>
+  </div>
 
-  <footer>Inspirations come from each product listing on <a href="https://www.sonaparfums.com/collections/men" target="_blank" rel="noopener">sonaparfums.com</a>, checked 11 Nov 2026. Seasons are a general guide based on each original's main notes.</footer>
+  <footer>Inspirations come from each product listing on <a href="https://www.sonaparfums.com/collections/men" target="_blank" rel="noopener">sonaparfums.com</a>, checked 11 Nov 2026 (men's range rechecked 28 Nov 2026). Seasons are a general guide based on each original's main notes.</footer>
 </div>
 
 <script>
@@ -317,6 +339,40 @@ document.getElementById("restoreApply").addEventListener("click",()=>{
     setTimeout(closeRestore,2500);
   }catch(err){msg.textContent="That isn't a backup from this page. Tap Back up data on the other copy and paste again."}
 });
+const MEN_RANGE=[["Abara","Roja Amber Aoud"],["After Dark","MFK Baccarat Rouge 540"],["Afterlight","BDK Impadia"],["Amber Magic","Louis Vuitton Ombre Nomade"],["Amethyst","Dior Gris Dior"],["Aphrodite","Kilian Angels' Share Paradis"],["Arabesque","Penhaligon's Cairo"],["Arabian Nights","Montale Arabians Tonka"],["Astral","Amouage Outlands"],["Atlantis","Ex Nihilo Blue Talisman"],["Aurora","Initio Atomic Rose"],["Azure","Tom Ford Black Orchid"],["Bois Tropique","Byredo Bal d'Afrique Absolu"],["Cada Grand","Penhaligon's Halfeti"],["Cada Grand Leather","Penhaligon's Halfeti Leather"],["Cafe Creme","Giardini di Toscana Bianco Latte"],["Camara","Tom Ford Tuscan Leather"],["Cassis","Fugazzi Pomegranoudh"],["Celestial","MFK Grand Soir"],["Ceres","Maison Crivelli Oud Cadenza"],["Cherry Liquer","Tom Ford Lost Cherry"],["Citrine","Matière Première Vanilla Powder"],["Club Tropicana","Lorenzo Pazzaglia Speechless"],["Crimson","Clive Christian X for Men"],["Crushed Velvet","Parfums de Marly Althaïr"],["Crystal","Matière Première Crystal Saffron"],["Davai","Roja Elysium"],["Desert Bloom","Guerlain Tobacco Honey"],["Desert Sands","Dior Vanilla Diorama"],["Destiny","Amouage Decision"],["Dulce","Cartier Oud & Rose"],["Eclipse","Guerlain Tonka Sarrapia Extrait"],["Electric Resin","Ex Nihilo Scarlet Sands"],["Ember Inferno","Tom Ford Amber Intrigue"],["Emir","Creed Oud & Santal"],["Emotionless","Dior Sauvage"],["Eternal","Creed Aventus"],["Eternal Absolu","Creed Aventus Absolu"],["Euphoria","Louis Vuitton Stellar Times"],["Final Fantasy","Clive Christian Blonde Amber"],["Fire & Desire","Stéphane Humbert Lucas God of Fire"],["Forbidden Fruits","Dior Oud Rosewood"],["Gemini","Orto Parisi Bergamask"],["Ghost","Byredo Mojave Ghost Absolu"],["Gold Dust","Guerlain Vanilla Planifolia Extrait 21"],["Heartless","Kilian Angels' Share"],["Horizon","Dior Bois Talisman"],["Hydra","Boadicea Dragon"],["Il Duce","Ex Nihilo Chandigarh Express"],["Inception","Initio Side Effect"],["Kasaturi","Louis Vuitton Orage"],["Lakara","Tom Ford Oud Wood"],["Le Vetive","Creed Original Vetiver"],["Limitless","Clive Christian Hedonistic"],["Lumiere","Sospiro Vibrato"],["Makhamala","Xerjoff Erba Pura"],["Malibu","Louis Vuitton California Dream"],["Mercury","Maison Crivelli Oud Maracuja"],["Midnight Ember","Guerlain Spiritueuse Double Vanille"],["Midnight Rose","Louis Vuitton Les Sables Roses"],["Moonstone","Parfums de Marly Haltane"],["Myself","YSL MYSLF"],["National Treasure","Ex Nihilo The Hedonist Extrait"],["Neroli Sapphire","Tom Ford Neroli Portofino"],["Nightbloom","Louis Vuitton Météore"],["Nightshade","Initio Narcotic Delight"],["Nocturnal","Guerlain Herbes Troublantes"],["Oberon","Dior Oud Ispahan"],["Ocean Rush","Room 1015 Wavechild"],["Odyssey","Maison Crivelli Hibiscus Mahajad"],["Onyx","Mancera Tonka Cola"],["Oud Hira","MFK Oud Satin Mood"],["Overdrive","Penhaligon's The Blazing Mr Sam"],["Palao","Diptyque Oud Palao"],["Pangea","Memo Paris African Leather"],["Paradiso","Louis Vuitton Pacific Chill"],["Patchouli Sunset","Tom Ford Ombré Leather"],["Pearl Incense","Amouage Guidance"],["Poseidon","Ex Nihilo Blue Talisman Extrait"],["Pulse","Bvlgari Tygar"],["Purple Hearts","Initio Paragon"],["Rogue Angel","Ex Nihilo Demon Dancer"],["Rose Royale","Matière Première Radical Rose"],["Rosewood","Louis Vuitton Matière Noire"],["Royal Tabac","Dior Tobacolor"],["Santal Privé","Le Labo Santal 33"],["Saturn","Maison Crivelli Oud Stallion"],["Solar Nectar","Kayali Vanilla 28"],["Solaris","Pernoire Anelo"],["Sovereign","Argos Triumph of Bacchus"],["Starry Nights","Dior Ambre Nuit"],["Summer Wonder","Louis Vuitton Imagination"],["Sunkissed","Louis Vuitton On the Beach"],["Sunstone","Louis Vuitton L'Immensité"],["Sweet Dreams","Kayali Boujee Marshmallow"],["Temptation","Born to Stand Out Drunk Lovers"],["The Edition","Le Labo Noir 29"],["The Orient","Louis Vuitton Ambre Levant"],["Utopia","Louis Vuitton Symphony"],["Vanille Ganache","Tom Ford Vanille Ganache"],["Velvet Ice","Kilian Angels' Share On the Rocks"],["Waves","Louis Vuitton Afternoon Swim"],["White Noise","Parfums de Marly Layton"]];
+const BOUGHT={"Ocean Rush":"Bought 50ml"};
+let rFilter="All";
+const rq=document.getElementById("rq"),rlist=document.getElementById("rlist"),rchips=document.getElementById("rchips");
+function rStatus(name){
+  const w=wear[name]&&wear[name].verdict,s=ratings[name];
+  if(BOUGHT[name])return {cls:"bought",txt:BOUGHT[name],tried:true};
+  if(w)return {cls:"tried",txt:"Worn: "+w,tried:true};
+  if(s)return {cls:"tried",txt:"Sniffed: "+s,tried:true};
+  if(items.some(i=>i.sona===name))return {cls:"tried",txt:"Sample",tried:true};
+  return {cls:"",txt:"Not tried",tried:false};
+}
+["All","Tried","Not tried"].forEach(f=>{
+  const b=document.createElement("button");b.textContent=f;b.setAttribute("aria-pressed",f===rFilter);
+  b.onclick=()=>{rFilter=f;[...rchips.children].forEach(c=>c.setAttribute("aria-pressed",c===b));renderRange()};
+  rchips.appendChild(b);
+});
+function renderRange(){
+  const t=norm(rq.value.trim());
+  const all=MEN_RANGE.map(([n,o])=>({n,o,st:rStatus(n)}));
+  const tried=all.filter(x=>x.st.tried).length;
+  document.getElementById("rangeSummary").textContent=`${all.length} men's scents on Sona's site · ${tried} tried · ${all.length-tried} still to try`;
+  const rows=all.filter(x=>(rFilter==="All"||(rFilter==="Tried")===x.st.tried)&&(!t||norm(x.n+" "+x.o).includes(t)));
+  rlist.innerHTML=rows.length?rows.map(x=>`<div class="rrow"><span class="sona">${esc(x.n)}</span><span class="orig scent">${esc(x.o)}</span><span class="rst ${x.st.cls}">${esc(x.st.txt)}</span></div>`).join(""):`<div class="empty">No men's scents match “${esc(rq.value)}”.</div>`;
+}
+rq.addEventListener("input",renderRange);
+function showTab(which){
+  const r=which==="range";
+  document.getElementById("tabRange").hidden=!r;document.getElementById("tabSamples").hidden=r;
+  document.getElementById("tabBtnRange").setAttribute("aria-pressed",r);document.getElementById("tabBtnSamples").setAttribute("aria-pressed",!r);
+  if(r)renderRange();
+}
+document.getElementById("tabBtnSamples").onclick=()=>showTab("samples");
+document.getElementById("tabBtnRange").onclick=()=>showTab("range");
 q.addEventListener("input",render);render();
 document.getElementById("copy").addEventListener("click",e=>{
   const txt=["Love","Good","OK","Hate"].map(r=>r+": "+(items.filter(i=>ratings[i.sona]===r).map(i=>i.sona).join(", ")||"none")).join("\n")+"\nNot rated: "+(items.filter(i=>!ratings[i.sona]).map(i=>i.sona).join(", ")||"none")
