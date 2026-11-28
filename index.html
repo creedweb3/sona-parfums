@@ -352,9 +352,10 @@ const RANGE_SEASON={};
  .forEach(([s,names])=>names.split("|").forEach(n=>RANGE_SEASON[n]=s));
 function rangeSeason(n){const it=items.find(i=>i.sona===n);return it?it.season:(RANGE_SEASON[n]||"Winter")}
 let rFilter="All",rGroup="season";
+try{rGroup=localStorage.getItem("sonaRGroup")||"season"}catch(e){}
 const HOUSES=["Born to Stand Out","Clive Christian","Ex Nihilo","Giardini di Toscana","Le Labo","Lorenzo Pazzaglia","Louis Vuitton","Maison Crivelli","Matière Première","Memo Paris","Orto Parisi","Parfums de Marly","Penhaligon's","Room 1015","Stéphane Humbert Lucas","Tom Ford"];
 function brandOf(o){return HOUSES.find(h=>o.startsWith(h+" "))||o.split(" ")[0]}
-(()=>{const box=document.getElementById("rgroup");[["season","Season"],["brand","Original brand"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===rGroup);b.onclick=()=>{rGroup=k;[...box.querySelectorAll("button")].forEach(c=>c.setAttribute("aria-pressed",c===b));renderRange()};box.appendChild(b)})})();
+(()=>{const box=document.getElementById("rgroup");[["season","Season"],["brand","Original brand"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===rGroup);b.onclick=()=>{rGroup=k;try{localStorage.setItem("sonaRGroup",k)}catch(e){}[...box.querySelectorAll("button")].forEach(c=>c.setAttribute("aria-pressed",c===b));renderRange()};box.appendChild(b)})})();
 const rq=document.getElementById("rq"),rlist=document.getElementById("rlist"),rchips=document.getElementById("rchips");
 function rStatus(name){
   const w=wear[name]&&wear[name].verdict,s=ratings[name];
@@ -388,10 +389,14 @@ function showTab(which){
   document.getElementById("tabRange").hidden=!r;document.getElementById("tabSamples").hidden=r;
   document.getElementById("tabBtnRange").setAttribute("aria-pressed",r);document.getElementById("tabBtnSamples").setAttribute("aria-pressed",!r);
   if(r)renderRange();
+  try{localStorage.setItem("sonaTab",which)}catch(e){}
+  const h=r?"#range":"#samples";if(location.hash!==h)history.replaceState(null,"",h);
 }
 document.getElementById("tabBtnSamples").onclick=()=>showTab("samples");
 document.getElementById("tabBtnRange").onclick=()=>showTab("range");
+window.addEventListener("hashchange",()=>showTab(location.hash==="#range"?"range":"samples"));
 q.addEventListener("input",render);render();
+(()=>{let t=location.hash==="#range"?"range":location.hash==="#samples"?"samples":null;if(!t){try{t=localStorage.getItem("sonaTab")}catch(e){}}if(t==="range")showTab("range")})();
 document.getElementById("copy").addEventListener("click",e=>{
   const txt=["Love","Good","OK","Hate"].map(r=>r+": "+(items.filter(i=>ratings[i.sona]===r).map(i=>i.sona).join(", ")||"none")).join("\n")+"\nNot rated: "+(items.filter(i=>!ratings[i.sona]).map(i=>i.sona).join(", ")||"none")
     +"\n\nWEAR TESTS\n"+(items.filter(i=>wear[i.sona]&&Object.values(wear[i.sona]).some(Boolean)).map(i=>{const w=wear[i.sona];return `${i.sona}: ${wearSummary(w)}${w.notes?" · notes: "+w.notes:""}`}).join("\n")||"none yet");
