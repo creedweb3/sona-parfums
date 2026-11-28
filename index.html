@@ -75,6 +75,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
 .why{font-size:.72rem;color:var(--muted);margin-left:4px}
 .find b{color:var(--accent)}
 .s-brand{--sea:var(--accent)}
+.sea-tag{display:inline-block;margin-left:8px;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:4px;color:var(--sea);border:1px solid var(--sea);vertical-align:1px}
 .tabpane{display:flex;flex-direction:column;gap:28px}
 .tabs button{font-size:.95rem;padding:8px 16px}
 .rrow{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
@@ -374,7 +375,7 @@ function renderRange(){
   const tried=all.filter(x=>x.st.tried).length;
   document.getElementById("rangeSummary").textContent=`${all.length} men's scents on Sona's site · ${tried} tried · ${all.length-tried} still to try`;
   const rows=all.filter(x=>(rFilter==="All"||(rFilter==="Tried")===x.st.tried)&&(!t||norm(x.n+" "+x.o).includes(t)));
-  const rowHtml=x=>`<div class="rrow"><span class="sona">${esc(x.n)}</span><span class="orig scent">${esc(x.o)}</span><span class="rst ${x.st.cls}">${esc(x.st.txt)}</span></div>`;
+  const rowHtml=x=>`<div class="rrow"><span class="sona">${esc(x.n)}</span><span class="orig scent">${esc(x.o)}${byBrand?`<span class="sea-tag s-${rangeSeason(x.n).replace(" ","-").toLowerCase()}">${rangeSeason(x.n)}</span>`:""}</span><span class="rst ${x.st.cls}">${esc(x.st.txt)}</span></div>`;
   const byBrand=rGroup==="brand",keyFn=byBrand?x=>brandOf(x.o):x=>rangeSeason(x.n);
   let keys=SEASONS;
   if(byBrand){const c={};rows.forEach(x=>{const b=keyFn(x);c[b]=(c[b]||0)+1});keys=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))}
