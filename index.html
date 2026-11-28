@@ -365,7 +365,7 @@ function rStatus(name){
   if(items.some(i=>i.sona===name))return {cls:"tried",txt:"Sample",tried:true};
   return {cls:"",txt:"Not tried",tried:false};
 }
-["All","Tried","Not tried"].forEach(f=>{
+["All","Bought","Tried","Not tried"].forEach(f=>{
   const b=document.createElement("button");b.textContent=f;b.setAttribute("aria-pressed",f===rFilter);
   b.onclick=()=>{rFilter=f;[...rchips.children].forEach(c=>c.setAttribute("aria-pressed",c===b));renderRange()};
   rchips.appendChild(b);
@@ -375,7 +375,7 @@ function renderRange(){
   const all=MEN_RANGE.map(([n,o])=>({n,o,st:rStatus(n)}));
   const tried=all.filter(x=>x.st.tried).length;
   document.getElementById("rangeSummary").textContent=`${all.length} men's scents on Sona's site · ${tried} tried · ${all.length-tried} still to try`;
-  const rows=all.filter(x=>(rFilter==="All"||(rFilter==="Tried")===x.st.tried)&&(!t||norm(x.n+" "+x.o).includes(t)));
+  const rows=all.filter(x=>(rFilter==="All"||(rFilter==="Bought"?!!BOUGHT[x.n]:(rFilter==="Tried")===x.st.tried))&&(!t||norm(x.n+" "+x.o).includes(t)));
   const rowHtml=x=>`<div class="rrow"><span class="sona">${esc(x.n)}</span><span class="orig scent">${esc(x.o)}${byBrand?`<span class="sea-tag s-${rangeSeason(x.n).replace(" ","-").toLowerCase()}">${rangeSeason(x.n)}</span>`:""}</span><span class="rst ${x.st.cls}">${esc(x.st.txt)}</span></div>`;
   const byBrand=rGroup==="brand",keyFn=byBrand?x=>brandOf(x.o):x=>rangeSeason(x.n);
   let keys=SEASONS;
