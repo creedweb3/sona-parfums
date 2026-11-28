@@ -379,7 +379,7 @@ function renderRange(){
   const byBrand=rGroup==="brand",keyFn=byBrand?x=>brandOf(x.o):x=>rangeSeason(x.n);
   let keys=SEASONS;
   if(byBrand){const c={};rows.forEach(x=>{const b=keyFn(x);c[b]=(c[b]||0)+1});keys=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))}
-  const html=keys.map(s=>{const g=rows.filter(x=>keyFn(x)===s);return g.length?`<section class="group ${byBrand?"s-brand":"s-"+s.replace(" ","-").toLowerCase()}"><h2>${s}<span>${g.length}</span></h2><div class="list">${g.map(rowHtml).join("")}</div></section>`:""}).join("");
+  const html=keys.map(s=>{const g=rows.filter(x=>keyFn(x)===s);if(byBrand)g.sort((a,b)=>SEASONS.indexOf(rangeSeason(a.n))-SEASONS.indexOf(rangeSeason(b.n))||a.n.localeCompare(b.n));return g.length?`<section class="group ${byBrand?"s-brand":"s-"+s.replace(" ","-").toLowerCase()}"><h2>${s}<span>${g.length}</span></h2><div class="list">${g.map(rowHtml).join("")}</div></section>`:""}).join("");
   rlist.innerHTML=html||`<div class="empty">No men's scents match “${esc(rq.value)}”.</div>`;
 }
 rq.addEventListener("input",renderRange);
